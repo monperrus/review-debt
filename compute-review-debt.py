@@ -50,21 +50,24 @@ def author_share(pub: ET.Element, names: set[str]) -> float:
     Return this person's fractional review debt for one publication.
 
     Rules:
-    - First author is assumed to be a student → owes 0.
-    - Remaining authors split the debt equally.
-    - Solo-author paper → full debt (no student co-author present).
+    - Solo-author paper → full debt.
+    - When the profile owner is NOT first author: the first author is assumed
+      to be a student (owes 0); debt is split equally among the remaining n-1
+      authors.
+    - When the profile owner IS first author: the "student exemption" does not
+      apply to them; debt is split equally among all n authors.
     """
     authors = [a.text for a in pub.findall("author") if a.text]
     n = len(authors)
     if n == 0:
         return 0.0
-    is_first = authors[0] in names
     if n == 1:
-        # Solo paper: the author is fully responsible regardless of position.
         return float(REVIEWS_PER_PAPER)
+    is_first = authors[0] in names
     if is_first:
-        return 0.0
-    # Non-first author: share debt with all other non-first authors.
+        # Profile owner led this paper — share debt equally among all authors.
+        return REVIEWS_PER_PAPER / n
+    # Profile owner is a non-first co-author; first author is a student (owes 0).
     return REVIEWS_PER_PAPER / (n - 1)
 
 
