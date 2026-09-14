@@ -16,6 +16,10 @@ from urllib.request import urlopen, Request
 
 REVIEWS_PER_PAPER = 3  # typical reviewers assigned per submission
 
+# DBLP requires every API request to carry an ``app=<app-name>_<version>``
+# query parameter identifying the calling application.
+DBLP_APP = "review-debt_1.0"
+
 
 def get_pid_from_url(url: str) -> str:
     match = re.search(r'pid/([\w/]+?)(?:\.html)?$', url)
@@ -25,7 +29,7 @@ def get_pid_from_url(url: str) -> str:
 
 
 def fetch_xml(pid: str) -> ET.Element:
-    api_url = f"https://dblp.org/pid/{pid}.xml"
+    api_url = f"https://dblp.org/pid/{pid}.xml?app={DBLP_APP}"
     print(f"Fetching {api_url} ...", file=sys.stderr)
     req = Request(api_url, headers={"User-Agent": "review-debt-calculator/1.0"})
     with urlopen(req, timeout=30) as resp:
